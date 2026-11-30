@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 def generate_game_uid(game: dict[str, Any]) -> str:
     """Generate a deterministic UID for a game event."""
     url_or_title = game.get("url") or game.get("title", "unknown")
-    hash_digest = hashlib.md5(url_or_title.encode("utf-8")).hexdigest()[:12]
+    hash_digest = hashlib.md5(url_or_title.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
     return f"backloggd-{hash_digest}@backloggd-calendar"
 
 

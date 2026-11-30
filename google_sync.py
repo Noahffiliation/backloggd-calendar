@@ -32,7 +32,7 @@ SCOPES = [
 ]
 SERVICE_ACCOUNT_FILE = "service_account.json"
 CREDENTIALS_FILE = "credentials.json"
-TOKEN_FILE = "token.json"
+TOKEN_FILE = "token.json"  # noqa: S105
 CALENDAR_NAME = "Backloggd Wishlist Releases"
 EVENT_CHANGE_NOTIFICATION_TYPES = frozenset(
     {

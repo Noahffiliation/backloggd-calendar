@@ -162,7 +162,7 @@ def is_challenge_error_page(page: Any) -> bool:
         ):
             return True
     except Exception:
-        pass
+        return False
     return False
 
 
@@ -194,7 +194,7 @@ def is_challenge_page(page: Any) -> bool:
             ):
                 return True
     except Exception:
-        pass
+        return False
     return False
 
 
@@ -243,7 +243,7 @@ def _is_target_page_ready(page: Any) -> bool:
                 page.wait_for_timeout(500)
             return True
     except Exception:
-        pass
+        return False
     return False
 
 
