@@ -12,3 +12,9 @@ coverage.xml
 .vscode
 tests
 *.ics
+build
+artifacts
+.scannerwork
+.mypy_cache
+.ruff_cache
+workflow.sh
