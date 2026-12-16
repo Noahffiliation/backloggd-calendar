@@ -260,14 +260,16 @@ def test_fetch_backloggd_wishlist_success(mock_playwright):
         count=MagicMock(return_value=1 if ".game-cover" in sel or ".navbar" in sel else 0)
     )
 
+    future_year = date.today().year + 1
+
     # Base page 1 returns 1 valid future game and 1 game before cutoff date
-    base_page1_html = """
+    base_page1_html = f"""
     <html><head><title>Wishlist</title></head><body>
     <div>
         <div class="game-cover">
             <a href="/games/game-1/"><img alt="Game 1" src="cover1.jpg" /></a>
         </div>
-        <div class="release-below"><p>Dec 31, 2026</p></div>
+        <div class="release-below"><p>Dec 31, {future_year}</p></div>
     </div>
     <div>
         <div class="game-cover">
@@ -277,13 +279,13 @@ def test_fetch_backloggd_wishlist_success(mock_playwright):
     </div>
     </body></html>
     """
-    extra_page1_html = """
+    extra_page1_html = f"""
     <html><head><title>Wishlist</title></head><body>
     <div>
         <div class="game-cover">
             <a href="/games/game-1-dlc/"><img alt="Game 1: Story DLC" src="cover_dlc.jpg" /></a>
         </div>
-        <div class="release-below"><p>Nov 15, 2026</p></div>
+        <div class="release-below"><p>Nov 15, {future_year}</p></div>
     </div>
     </body></html>
     """
@@ -296,10 +298,10 @@ def test_fetch_backloggd_wishlist_success(mock_playwright):
     games = fetch_backloggd_wishlist("testuser", days_back=30, max_pages=5, include_extras=True)
     assert len(games) == 2
     assert games[0]["title"] == "Game 1"
-    assert games[0]["release_date"] == date(2026, 12, 31)
+    assert games[0]["release_date"] == date(future_year, 12, 31)
     assert games[0]["category_type"] == "base"
     assert games[1]["title"] == "Game 1: Story DLC"
-    assert games[1]["release_date"] == date(2026, 11, 15)
+    assert games[1]["release_date"] == date(future_year, 11, 15)
     assert games[1]["category_type"] == "extra"
 
 
@@ -318,13 +320,14 @@ def test_fetch_backloggd_wishlist_no_extras(mock_playwright):
         count=MagicMock(return_value=1 if ".game-cover" in sel or ".navbar" in sel else 0)
     )
 
-    page1_html = """
+    future_year = date.today().year + 1
+    page1_html = f"""
     <html><head><title>Wishlist</title></head><body>
     <div>
         <div class="game-cover">
             <a href="/games/game-1/"><img alt="Game 1" src="cover1.jpg" /></a>
         </div>
-        <div class="release-below"><p>Dec 31, 2026</p></div>
+        <div class="release-below"><p>Dec 31, {future_year}</p></div>
     </div>
     </body></html>
     """
@@ -351,14 +354,15 @@ def test_fetch_backloggd_wishlist_deduplication(mock_playwright):
         count=MagicMock(return_value=1 if ".game-cover" in sel or ".navbar" in sel else 0)
     )
 
+    future_year = date.today().year + 1
     # Duplicate game returned in both base and extra query
-    duplicate_html = """
+    duplicate_html = f"""
     <html><head><title>Wishlist</title></head><body>
     <div>
         <div class="game-cover">
             <a href="/games/duplicate-game/"><img alt="Duplicate Game" src="cover.jpg" /></a>
         </div>
-        <div class="release-below"><p>Dec 31, 2026</p></div>
+        <div class="release-below"><p>Dec 31, {future_year}</p></div>
     </div>
     </body></html>
     """
@@ -385,20 +389,21 @@ def test_fetch_backloggd_wishlist_multiple_list_types(mock_playwright):
         count=MagicMock(return_value=1 if ".game-cover" in sel or ".navbar" in sel else 0)
     )
 
-    wishlist_html = """
+    future_year = date.today().year + 1
+    wishlist_html = f"""
     <html><body>
         <div class="game-cover">
             <a href="/games/wishlist-game/"><img alt="Wishlist Game" src="w.jpg" /></a>
         </div>
-        <div class="release-below"><p>Dec 31, 2026</p></div>
+        <div class="release-below"><p>Dec 31, {future_year}</p></div>
     </body></html>
     """
-    backlog_html = """
+    backlog_html = f"""
     <html><body>
         <div class="game-cover">
             <a href="/games/backlog-game/"><img alt="Backlog Game" src="b.jpg" /></a>
         </div>
-        <div class="release-below"><p>Dec 31, 2026</p></div>
+        <div class="release-below"><p>Dec 31, {future_year}</p></div>
     </body></html>
     """
     empty_html = "<html><body></body></html>"
@@ -931,17 +936,20 @@ def test_fetch_backloggd_wishlist_stops_on_shimmer_placeholders(mock_playwright,
     mock_browser.new_context.return_value = mock_context
     mock_context.new_page.return_value = mock_page
 
+    future_year = date.today().year + 1
     # Page 1: 40 real games
     real_game_item = """
     <div class="col col-cus-user-games">
         <div class="card game-cover" game_id="{idx}">
             <a href="/games/game-{idx}/"><img alt="Game {idx}" src="cover.jpg" /></a>
         </div>
-        <div class="release-below"><p>Dec 31, 2026</p></div>
+        <div class="release-below"><p>Dec 31, {year}</p></div>
     </div>
     """
     page1_html = (
-        "<html><body>" + "".join(real_game_item.format(idx=i) for i in range(40)) + "</body></html>"
+        "<html><body>"
+        + "".join(real_game_item.format(idx=i, year=future_year) for i in range(40))
+        + "</body></html>"
     )
 
     # Page 2: 60 empty shimmer skeleton cards
@@ -967,25 +975,26 @@ def test_fetch_backloggd_wishlist_extra_promotion(mock_playwright, mock_fetch):
     mock_browser.new_context.return_value = mock_context
     mock_context.new_page.return_value = mock_page
 
+    future_year = date.today().year + 1
     # Base list contains a DLC because Backloggd default query includes all items
-    base_html = """
+    base_html = f"""
     <html><body>
         <div class="col col-cus-user-games">
             <div class="card game-cover" game_id="101">
                 <a href="/games/game-dlc/"><img alt="Game DLC" src="cover.jpg" /></a>
             </div>
-            <div class="release-below"><p>Dec 31, 2026</p></div>
+            <div class="release-below"><p>Dec 31, {future_year}</p></div>
         </div>
     </body></html>
     """
     # Extras list also contains the same DLC
-    extra_html = """
+    extra_html = f"""
     <html><body>
         <div class="col col-cus-user-games">
             <div class="card game-cover" game_id="101">
                 <a href="/games/game-dlc/"><img alt="Game DLC" src="cover.jpg" /></a>
             </div>
-            <div class="release-below"><p>Dec 31, 2026</p></div>
+            <div class="release-below"><p>Dec 31, {future_year}</p></div>
         </div>
     </body></html>
     """
