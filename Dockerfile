@@ -1,27 +1,25 @@
 FROM cgr.dev/chainguard/wolfi-base@sha256:b21adfae7b9dbb0d111b082ad484b38ec007d86b3bdc5b67b2bdeafbeebb82d1 AS builder
 
-RUN apk add --no-cache python-3.15-base uv libatomic libstdc++ && \
+RUN apk add --no-cache libatomic libstdc++ python-3.15-base uv && \
     mkdir -p /rootfs/tmp /rootfs/home/appuser /rootfs/app /rootfs/data && \
     apk add --no-cache --initdb --no-scripts \
       --root=/rootfs \
       --keys-dir=/etc/apk/keys \
       --repositories-file=/etc/apk/repositories \
-      wolfi-baselayout \
-      ca-certificates-bundle \
-      python-3.15-base \
-      libatomic \
-      libstdc++ \
       alsa-lib \
       at-spi2-core \
+      ca-certificates-bundle \
       dbus-libs \
       font-liberation \
       fontconfig \
       glib \
       libatk-1.0 \
       libatk-bridge-2.0 \
+      libatomic \
       libdrm \
       libnspr \
       libnss \
+      libstdc++ \
       libudev \
       libx11 \
       libxcb \
@@ -34,11 +32,13 @@ RUN apk add --no-cache python-3.15-base uv libatomic libstdc++ && \
       libxrandr \
       libxrender \
       mesa-gbm \
-      wayland-libs-server && \
+      python-3.15-base \
+      wayland-libs-server \
+      wolfi-baselayout && \
     printf 'root:x:0:0:root:/root:/sbin/nologin\nappuser:x:1000:1000:appuser:/home/appuser:/sbin/nologin\n' > /rootfs/etc/passwd && \
     printf 'root:x:0:\nappuser:x:1000:\n' > /rootfs/etc/group && \
-    chown -R 1000:1000 /rootfs/home/appuser /rootfs/data && \
-    chmod 1777 /rootfs/tmp && \
+    chown -R 1000:1000 /rootfs/home/appuser /rootfs/data /rootfs/tmp && \
+    chmod 700 /rootfs/tmp && \
     rm -rf /rootfs/etc/shadow /rootfs/etc/apk /rootfs/var/cache/apk
 
 WORKDIR /app

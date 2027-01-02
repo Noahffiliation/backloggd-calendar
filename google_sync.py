@@ -579,21 +579,18 @@ def _upsert_single_event(
         ).execute(num_retries=5)
         return False
     except HttpError as e:
-        if (
-            getattr(e.resp, "status", None) == 409
-            or "alreadyExists" in str(e)
-            or "duplicate" in str(e).lower()
-        ):
+        error_msg = str(e)
+        is_conflict = getattr(e.resp, "status", None) == 409
+        is_duplicate = "alreadyExists" in error_msg or "duplicate" in error_msg.lower()
+        if is_conflict or is_duplicate:
             uid = body_with_status.get("iCalUID")
             logger.debug(
                 f"Event UID {uid} already exists in calendar, attempting patch fallback..."
             )
-            existing_list = (
-                service.events()
-                .list(calendarId=calendar_id, iCalUID=uid, showDeleted=True)
-                .execute(num_retries=3)
-                .get("items", [])
+            existing_req = service.events().list(
+                calendarId=calendar_id, iCalUID=uid, showDeleted=True
             )
+            existing_list = existing_req.execute(num_retries=3).get("items", [])
             if existing_list:
                 body_with_status.setdefault("attendees", [])
                 service.events().patch(
