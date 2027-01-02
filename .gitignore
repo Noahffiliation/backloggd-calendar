@@ -32,3 +32,4 @@ trivy-results.sarif
 grype-results.*
 .scannerwork/
 build/
+.vscode/
